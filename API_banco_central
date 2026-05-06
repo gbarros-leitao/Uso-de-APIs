@@ -1,0 +1,41 @@
+from pathlib import Path #Orientção a objetos
+import requests #Requisição HTTP para consumir APIs
+import pandas as pd #Dataframes e Series
+
+#URL da API com as endpoint
+url = (f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.11/dados")
+parametros = {
+    "formato": "json",
+    "dataInicial": "01/01/2024",
+    "dataFinal": "20/03/2024"
+}
+
+#Requisição API do Banco Central
+resposta = requests.get(url, params=parametros, timeout=30)
+resposta.raise_for_status()
+
+#Diretorio de saida dos dados e 
+out_dir = Path(r"C:\Users\barro\Documents\Uso_APSi\Uso de APIs")
+out_dir.mkdir(parents=True, exist_ok=True)
+out_file = out_dir / "bcb_tabela.csv"
+dados = resposta.json()
+
+#Tranforma os dados retornados em um DataFrame
+df = pd.DataFrame(dados)
+#Tranformção dos dados em CSV
+df.to_csv(out_file, index=False, encoding="utf-8-sig")
+
+#Exibição das primeiras linhas do arquivo
+print("--- Primeiras linhas do DataFrame ---")
+print(df.head())
+
+#Prite mostrando o caminho para entrar o arquivo
+print("Arquivo CSV salvo em:", out_file)
+
+#Tranformação de string para numerico
+df['valor'] = pd.to_numeric(df['valor'])
+#Transformação de string para datetime
+df['data'] = pd.to_datetime(df['data'], dayfirst=True)
+
+print("Verificação do Tipo de Dado")
+print(df.dtypes)
